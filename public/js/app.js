@@ -76,6 +76,7 @@ const el = {
   loginMessage: document.getElementById('loginMessage'),
   logoutBtn: document.getElementById('logoutBtn'),
   logoutBtnAdmin: document.getElementById('logoutBtnAdmin'),
+  logoutBtnAdminSidebar: document.getElementById('logoutBtnAdminSidebar'),
   appHeader: document.getElementById('appHeader'),
   userInfo: document.getElementById('userInfo'),
 
@@ -2208,6 +2209,9 @@ function bindEvents() {
     await signOut(auth);
   });
   el.logoutBtnAdmin?.addEventListener('click', async () => {
+    await signOut(auth);
+  });
+  el.logoutBtnAdminSidebar?.addEventListener('click', async () => {
     await signOut(auth);
   });
 

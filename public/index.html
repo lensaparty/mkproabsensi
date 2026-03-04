@@ -291,7 +291,7 @@
 
       <section id="adminHrPanel" class="hidden mt-4">
         <div class="grid gap-4 xl:grid-cols-[250px_minmax(0,1fr)]">
-          <aside class="rounded-[2rem] bg-white border border-emerald-100 shadow-xl p-5 flex flex-col gap-5">
+          <aside class="rounded-[2rem] bg-white border border-emerald-100 shadow-xl p-5 flex flex-col gap-5 h-max xl:sticky xl:top-4">
             <div class="flex items-center gap-3">
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg font-bold">MP</div>
               <div>
@@ -316,13 +316,17 @@
               <button data-tab="cuti" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Leave Management</button>
             </div>
 
-            <div class="mt-auto rounded-3xl bg-emerald-50 border border-emerald-100 p-4">
+            <button id="logoutBtnAdminSidebar" class="mt-auto rounded-2xl bg-rose-500 hover:bg-rose-600 text-white px-4 py-3 text-sm font-semibold text-left">
+              Logout Admin
+            </button>
+
+            <div class="rounded-3xl bg-emerald-50 border border-emerald-100 p-4">
               <p class="text-sm font-semibold text-slate-900">MKPRO Operations</p>
               <p class="text-xs text-slate-500 mt-1">Semua modul HR, payroll, audit, cabang, dan pengaturan ada di satu panel.</p>
             </div>
           </aside>
 
-          <div class="space-y-4">
+          <div class="space-y-4 min-w-0">
             <article class="rounded-[2rem] bg-white border border-slate-200 shadow-xl px-5 py-4">
               <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
@@ -480,7 +484,7 @@
                 <div class="text-sm text-slate-500 self-center">Distrik tersimpan muncul di register dan manajemen user.</div>
               </form>
               <p id="distrikMessage" class="text-sm mt-3"></p>
-              <div id="usersTable" class="mt-4 grid gap-3 xl:grid-cols-2"></div>
+              <div id="usersTable" class="mt-4 grid gap-3 2xl:grid-cols-2"></div>
               <div class="mt-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500">
                 Tips: gunakan tombol <span class="font-semibold">Simpan</span> di tiap kartu setelah ubah data.
               </div>
@@ -643,7 +647,6 @@
             </article>
           </div>
         </div>
-      </section>
       </section>
     </section>
   </main>
