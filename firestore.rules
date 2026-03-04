@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdminHr() {
+      return signedIn() && (
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          (getUserRole() == 'admin_hr' || getUserRole() == 'admin')
+        ) ||
+        (request.auth.uid in ['azeryTgaVxM5IG4Cf1k6ftcTlXff1']) ||
+        (request.auth.token.email in [
+          'adminpusat@mail.co',
+          'andminpusat@mail.co',
+          'admin@mail.co'
+        ])
+      );
+    }
+
+    function isManagerCabang() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        getUserRole() == 'manager_cabang';
+    }
+
+    function validRole(role) {
+      return role in ['admin_hr', 'manager_cabang', 'karyawan', 'admin'];
+    }
+
+    function validAttendanceCreate() {
+      return request.resource.data.user_id == request.auth.uid &&
+      request.resource.data.type in ['MASUK', 'PULANG'] &&
+      request.resource.data.status in ['HADIR', 'TERLAMBAT', 'PULANG', 'PULANG_CEPAT'] &&
+      request.resource.data.foto_url is string &&
+      request.resource.data.nama is string &&
+      request.resource.data.tanggal is string &&
+      request.resource.data.jam is string &&
+      request.resource.data.latitude is number &&
+      request.resource.data.longitude is number &&
+      request.resource.data.accuracy is number;
+    }
+
+    // Admin HR full access ke semua dokumen/collection.
+    match /{document=**} {
+      allow read, write: if isAdminHr();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdminHr() || isManagerCabang());
+
+      allow create: if isAdminHr() || (
+        signedIn() &&
+        request.auth.uid == uid &&
+        request.resource.data.keys().hasAll([
+          'nama',
+          'no_hp',
+          'email',
+          'distrik',
+          'jenis_pekerjaan',
+          'role'
+        ]) &&
+        request.resource.data.nama is string &&
+        request.resource.data.no_hp is string &&
+        request.resource.data.email is string &&
+        request.resource.data.distrik is string &&
+        request.resource.data.jenis_pekerjaan is string &&
+        request.resource.data.role == 'karyawan'
+      );
+
+      allow update: if isAdminHr() || (
+        signedIn() && (
+        isAdminHr() ||
+        (
+          request.auth.uid == uid &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.email == resource.data.email &&
+          request.resource.data.distrik == resource.data.distrik &&
+          request.resource.data.jenis_pekerjaan == resource.data.jenis_pekerjaan &&
+          request.resource.data.nama is string &&
+          request.resource.data.no_hp is string
+        )
+      ));
+
+      allow delete: if isAdminHr();
+    }
+
+    match /distrik/{distrikId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdminHr();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.user_id == request.auth.uid;
+      allow update: if signedIn() &&
+        request.resource.data.user_id == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /cabang/{cabangId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdminHr();
+    }
+
+    match /cuti/{cutiId} {
+      allow read: if signedIn() && (isAdminHr() || isManagerCabang() || resource.data.user_id == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.user_id == request.auth.uid;
+      allow update: if isAdminHr();
+      allow delete: if false;
+    }
+
+    match /payroll/{payrollId} {
+      allow read: if signedIn() && (isAdminHr() || isManagerCabang() || resource.data.user_id == request.auth.uid);
+      allow create, update: if isAdminHr();
+      allow delete: if false;
+    }
+
+    match /work_schedules/{scheduleId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdminHr();
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAdminHr();
+      allow create: if signedIn();
+      allow update, delete: if false;
+    }
+  }
+}

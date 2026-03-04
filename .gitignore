@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+functions/node_modules/
+
+# firebase local artifacts
+.firebase/
+firestore-debug.log
+firebase-debug.log
+firebase-debug.*.log
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# macOS/editor
+.DS_Store
+.vscode/
+.idea/
+
+# build/cache
+*.tmp
+*.swp

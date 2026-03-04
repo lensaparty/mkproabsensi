@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absensi Firebase</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      background-image: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 34%), radial-gradient(circle at top left, rgba(14, 165, 233, 0.06), transparent 28%);
+    }
+    #adminHrPanel .admin-tab {
+      backdrop-filter: saturate(140%) blur(2px);
+    }
+    #adminHrPanel table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    #adminHrPanel tbody tr:nth-child(even) {
+      background: rgba(248, 250, 252, 0.7);
+    }
+    #adminHrPanel tbody tr:hover {
+      background: rgba(236, 253, 245, 0.9);
+    }
+    #adminHrPanel thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+  <main class="max-w-7xl mx-auto p-4 md:p-6">
+    <section id="loginSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-6 mt-10 border border-sky-100">
+      <div class="flex justify-center mb-3">
+        <img
+          src="/icons/mkpro-logo.png"
+          alt="MKPRO Logo"
+          class="w-24 h-24 object-contain"
+          style="filter: brightness(0) saturate(100%);"
+          onerror="this.style.display='none';"
+        />
+      </div>
+      <h1 class="text-2xl font-bold text-center">Absensi karyawan Paslang Area Sukabumi</h1>
+      <p class="text-sm text-slate-500 mt-1 text-center">Monitoring Absensi Karyawan</p>
+
+      <form id="loginForm" class="mt-5 space-y-3">
+        <input id="email" type="email" required placeholder="Email" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <div class="relative">
+          <input id="password" type="password" required placeholder="Password" class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-16" />
+          <button id="toggleLoginPasswordBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-sky-700">Show</button>
+        </div>
+        <button id="forgotPasswordBtn" type="button" class="text-sm text-sky-700 underline">Lupa password?</button>
+        <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-sky-600 to-cyan-500 hover:opacity-90 text-white py-2.5 font-semibold">Masuk</button>
+        <button id="openRegisterFromLoginBtn" type="button" class="w-full rounded-lg border border-slate-300 py-2">Daftar Karyawan</button>
+      </form>
+
+      <form id="registerForm" class="hidden mt-4 space-y-3">
+        <input id="regNama" type="text" required placeholder="Nama" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <input id="regNoHp" type="tel" required placeholder="No HP" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <input id="regEmail" type="email" required placeholder="Email" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <div class="relative">
+          <input id="regPassword" type="password" required minlength="6" placeholder="Password (min 6)" class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-16" />
+          <button id="toggleRegisterPasswordBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-sky-700">Show</button>
+        </div>
+        <select id="regDistrik" class="w-full rounded-lg border border-slate-300 px-3 py-2" required>
+          <option value="">Pilih Distrik</option>
+          <option value="LEMBUR UNITED">LEMBUR UNITED</option>
+          <option value="GULA AREN">GULA AREN</option>
+          <option value="PHOENIX">PHOENIX</option>
+          <option value="INFERNO">INFERNO</option>
+          <option value="FAMOUS">FAMOUS</option>
+        </select>
+        <select id="regJenisPekerjaan" class="w-full rounded-lg border border-slate-300 px-3 py-2" required>
+          <option value="">Pilih Jenis Pekerjaan</option>
+          <option value="motor">Motor</option>
+          <option value="mobil">Mobil</option>
+        </select>
+        <button type="submit" class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white py-2">Daftar</button>
+        <button id="backToLoginBtn" type="button" class="w-full rounded-lg border border-slate-300 py-2">Kembali ke Login</button>
+      </form>
+
+      <p id="loginMessage" class="text-sm mt-3"></p>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <header id="appHeader" class="bg-white rounded-2xl shadow p-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold">Dashboard Absensi</h2>
+          <p id="userInfo" class="text-sm text-slate-500"></p>
+        </div>
+        <button id="logoutBtn" class="rounded-lg bg-slate-800 text-white px-4 py-2 text-sm">Logout</button>
+      </header>
+
+      <section id="employeePanel" class="hidden mt-4">
+        <article class="rounded-3xl p-5 text-white bg-gradient-to-r from-sky-500 via-sky-400 to-cyan-400 shadow-lg">
+          <p class="text-sm opacity-90">Selamat datang</p>
+          <h3 id="employeeGreetingName" class="text-3xl font-bold mt-1">Karyawan</h3>
+          <p id="employeeGreetingSub" class="text-sm opacity-90 mt-1">Dashboard Absensi Mobile</p>
+        </article>
+
+        <div id="employeeHomeView" class="mt-4 space-y-4">
+          <article class="bg-slate-900 text-white rounded-3xl shadow-xl p-4">
+            <h4 class="text-xl font-semibold">Persentase Kehadiran</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+              <div class="flex flex-col items-center justify-center">
+                <div id="attendancePercentRing" class="w-40 h-40 rounded-full flex items-center justify-center bg-slate-700" style="background:conic-gradient(#22d3ee 0deg, #1e293b 0deg);">
+                  <div class="w-28 h-28 rounded-full bg-slate-900 flex items-center justify-center text-4xl font-bold" id="attendancePercentText">0%</div>
+                </div>
+                <div class="text-sm text-slate-300 mt-4 text-center">
+                  <p>Jam Masuk Kerja <span class="font-semibold text-white">08:00</span></p>
+                  <p>Jam Keluar Kerja <span class="font-semibold text-white">17:00</span></p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-2xl bg-slate-800 p-3">
+                  <p class="text-slate-400 text-xs">Hadir</p>
+                  <p id="statHadir" class="text-3xl font-bold mt-1">0</p>
+                </div>
+                <div class="rounded-2xl bg-slate-800 p-3">
+                  <p class="text-slate-400 text-xs">Dinas Luar</p>
+                  <p id="statField" class="text-3xl font-bold mt-1">0</p>
+                </div>
+                <div class="rounded-2xl bg-slate-800 p-3">
+                  <p class="text-slate-400 text-xs">Tanpa Keterangan</p>
+                  <p id="statTanpaKet" class="text-3xl font-bold mt-1">0</p>
+                </div>
+                <div class="rounded-2xl bg-slate-800 p-3">
+                  <p class="text-slate-400 text-xs">Hari Kerja Lewat</p>
+                  <p id="statHariLewat" class="text-3xl font-bold mt-1">0</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-3xl shadow p-4 border border-slate-100">
+            <div class="flex items-center justify-between">
+              <button id="calendarPrevBtn" class="rounded-full w-9 h-9 border border-slate-200 text-sky-600 text-lg">&lsaquo;</button>
+              <h4 id="calendarMonthLabel" class="text-2xl font-semibold">-</h4>
+              <button id="calendarNextBtn" class="rounded-full w-9 h-9 border border-slate-200 text-sky-600 text-lg">&rsaquo;</button>
+            </div>
+            <div class="grid grid-cols-7 mt-4 text-sm text-slate-500">
+              <div class="text-center">Min</div>
+              <div class="text-center">Sen</div>
+              <div class="text-center">Sel</div>
+              <div class="text-center">Rab</div>
+              <div class="text-center">Kam</div>
+              <div class="text-center">Jum</div>
+              <div class="text-center">Sab</div>
+            </div>
+            <div id="attendanceCalendarGrid" class="grid grid-cols-7 gap-y-2 mt-3"></div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4 text-xs">
+              <div><span class="inline-block w-3 h-3 rounded-full bg-emerald-500 mr-1"></span>Tepat Waktu</div>
+              <div><span class="inline-block w-3 h-3 rounded-full bg-amber-400 mr-1"></span>Terlambat/Pulang Cepat</div>
+              <div><span class="inline-block w-3 h-3 rounded-full bg-cyan-400 mr-1"></span>Dinas Luar</div>
+              <div><span class="inline-block w-3 h-3 rounded-full bg-orange-400 mr-1"></span>Izin/Cuti</div>
+              <div><span class="inline-block w-3 h-3 rounded-full bg-purple-500 mr-1"></span>Sakit</div>
+              <div><span class="inline-block w-3 h-3 rounded-full border border-red-500 mr-1"></span>Tanpa Keterangan</div>
+              <div><span class="inline-block w-3 h-3 rounded-full border border-slate-400 mr-1"></span>Libur</div>
+              <div><span class="inline-block w-3 h-3 rounded-full bg-emerald-300 mr-1"></span>Hari Ini</div>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl shadow p-4 border border-slate-100">
+            <div class="flex items-center justify-between">
+              <h4 class="font-semibold">Absensi Hari Ini</h4>
+              <span id="todayStatusBadge" class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-600">Belum Absen</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-1" id="todayDateLabel">-</p>
+            <p class="text-xs text-slate-600 mt-1" id="activeScheduleInfo">Jadwal aktif: 08:00:00 - 17:00:00 (default)</p>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+                <p class="text-xs text-slate-500">Masuk</p>
+                <p id="todayMasukTime" class="text-2xl font-semibold text-emerald-700 mt-1">--:--:--</p>
+              </div>
+              <div class="rounded-xl border border-amber-100 bg-amber-50 p-3">
+                <p class="text-xs text-slate-500">Pulang</p>
+                <p id="todayPulangTime" class="text-2xl font-semibold text-amber-700 mt-1">--:--:--</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-white rounded-2xl shadow p-4 border border-slate-100">
+            <h4 class="font-semibold">Ambil Selfie</h4>
+            <video id="video" autoplay playsinline class="w-full rounded-xl bg-black aspect-video mt-3"></video>
+            <canvas id="canvas" class="hidden"></canvas>
+            <img id="preview" class="hidden mt-3 rounded-xl border" alt="preview" />
+
+            <div class="mt-3 grid gap-2">
+              <button id="startCameraBtn" class="rounded-lg border border-sky-600 text-sky-700 px-3 py-2">Aktifkan Kamera</button>
+              <button id="captureBtn" class="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-2">Ambil Selfie</button>
+            </div>
+
+            <div class="mt-3">
+              <label class="text-sm">Keterangan Lapangan (wajib jika field)</label>
+              <textarea id="keteranganField" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Contoh: Kunjungan klien"></textarea>
+            </div>
+
+            <div class="mt-3 grid gap-2">
+              <button id="absenMasukBtn" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2">Absen Masuk</button>
+              <button id="absenPulangBtn" class="rounded-lg bg-amber-500 hover:bg-amber-600 text-white px-3 py-2">Absen Pulang</button>
+            </div>
+
+            <p id="gpsInfo" class="text-sm mt-3">GPS: belum diambil</p>
+            <p id="employeeMessage" class="text-sm mt-1"></p>
+          </article>
+        </div>
+
+        <div id="employeeHistoryView" class="hidden mt-4">
+          <article class="bg-white rounded-2xl shadow p-4 border border-slate-100">
+            <h4 class="font-semibold">Riwayat Saya</h4>
+            <p class="text-xs text-slate-500">20 absensi terakhir</p>
+            <div id="myAttendanceList" class="mt-3 space-y-2 text-sm"></div>
+          </article>
+        </div>
+
+        <div id="employeeProfileView" class="hidden mt-4">
+          <article class="bg-white rounded-2xl shadow p-4 border border-slate-100">
+            <h4 class="font-semibold">Edit Profile</h4>
+            <p class="text-xs text-slate-500">Nama dan no hp bisa diubah. Distrik & jenis pekerjaan terkunci.</p>
+            <form id="employeeProfileForm" class="mt-3 space-y-2">
+              <input id="profileNama" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Nama" />
+              <input id="profileNoHp" type="tel" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="No HP" />
+              <input id="profileEmail" type="text" readonly class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2" placeholder="Email" />
+              <input id="profileDistrik" type="text" readonly class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2" placeholder="Distrik" />
+              <input id="profileJenisPekerjaan" type="text" readonly class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2" placeholder="Jenis pekerjaan" />
+              <button type="submit" class="w-full rounded-lg bg-sky-600 hover:bg-sky-700 text-white py-2">Simpan Profile</button>
+            </form>
+            <p id="profileMessage" class="text-sm mt-2"></p>
+
+            <div class="mt-6 border-t border-slate-100 pt-4">
+              <h5 class="font-semibold">Ubah Password</h5>
+              <p class="text-xs text-slate-500 mt-1">Masukkan password lama lalu password baru.</p>
+              <form id="employeePasswordForm" class="mt-3 space-y-2">
+                <input id="profileCurrentPassword" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Password lama" />
+                <input id="profileNewPassword" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Password baru (min 6)" />
+                <input id="profileConfirmPassword" type="password" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Konfirmasi password baru" />
+                <button type="submit" class="w-full rounded-lg bg-slate-800 hover:bg-slate-900 text-white py-2">Ubah Password</button>
+              </form>
+              <p id="profilePasswordMessage" class="text-sm mt-2"></p>
+            </div>
+          </article>
+        </div>
+
+        <nav class="sticky bottom-0 mt-4 bg-white rounded-2xl shadow border border-slate-200 p-2 grid grid-cols-3 gap-2">
+          <button id="employeeNavHome" class="rounded-xl py-2 text-sm bg-sky-600 text-white">Beranda</button>
+          <button id="employeeNavHistory" class="rounded-xl py-2 text-sm border border-slate-200">Riwayat</button>
+          <button id="employeeNavProfile" class="rounded-xl py-2 text-sm border border-slate-200">Profile</button>
+        </nav>
+      </section>
+
+      <section id="managerPanel" class="hidden mt-4 space-y-4">
+        <article class="bg-white rounded-2xl shadow p-4">
+          <h3 class="font-semibold">Manager Cabang Dashboard</h3>
+          <p class="text-sm text-slate-600 mt-1">Monitoring absensi seluruh distrik (tanpa akses approval cuti/sakit dan payroll).</p>
+          <div class="grid gap-2 md:grid-cols-4 mt-3">
+            <input id="managerDateFilter" type="date" class="rounded-lg border border-slate-300 px-3 py-2" />
+            <input id="managerMonthFilter" type="month" class="rounded-lg border border-slate-300 px-3 py-2" />
+            <button id="managerFilterBtn" class="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-2">Filter Tanggal</button>
+            <button id="managerResetBtn" class="rounded-lg border border-slate-300 px-3 py-2">Reset</button>
+          </div>
+          <div class="grid gap-2 md:grid-cols-2 mt-2">
+            <button id="managerExportAttendanceBtn" class="rounded-lg bg-emerald-600 text-white px-3 py-2">Export Absensi</button>
+            <button id="managerExportRekapBtn" class="rounded-lg bg-violet-600 text-white px-3 py-2">Export Rekap Bulanan</button>
+          </div>
+          <p id="managerMessage" class="text-sm mt-2"></p>
+        </article>
+
+        <article class="bg-white rounded-2xl shadow p-4 overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="text-left border-b">
+                <th class="py-2 pr-4">Nama</th>
+                <th class="py-2 pr-4">Distrik</th>
+                <th class="py-2 pr-4">Tanggal</th>
+                <th class="py-2 pr-4">Jam</th>
+                <th class="py-2 pr-4">Type</th>
+                <th class="py-2 pr-4">Status</th>
+                <th class="py-2 pr-4">Lokasi</th>
+                <th class="py-2 pr-4">Foto</th>
+                <th class="py-2 pr-4">Maps</th>
+              </tr>
+            </thead>
+            <tbody id="managerAttendanceTable"></tbody>
+          </table>
+        </article>
+      </section>
+
+      <section id="adminHrPanel" class="hidden mt-4">
+        <div class="grid gap-4 xl:grid-cols-[250px_minmax(0,1fr)]">
+          <aside class="rounded-[2rem] bg-white border border-emerald-100 shadow-xl p-5 flex flex-col gap-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg font-bold">MP</div>
+              <div>
+                <p class="text-xl font-bold text-slate-900">Admin Pusat</p>
+                <p class="text-xs text-slate-500">Control center absensi</p>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white p-4 shadow-lg">
+              <p class="text-xs uppercase tracking-[0.2em] opacity-80">Live Overview</p>
+              <p class="text-3xl font-bold mt-2" id="adminHelloName">ADMIN PUSAT</p>
+              <p class="text-sm opacity-90 mt-1" id="adminHelloRole">admin_hr</p>
+            </div>
+
+            <div id="adminHrTabs" class="space-y-2">
+              <button data-tab="ringkas" class="hr-tab w-full text-left rounded-2xl px-4 py-3 bg-emerald-500 text-white font-medium shadow-sm">Dashboard</button>
+              <button data-tab="calendar" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Calendar</button>
+              <button data-tab="karyawan" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Employees</button>
+              <button data-tab="absensi" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Attendance</button>
+              <button data-tab="performance" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Performance</button>
+              <button data-tab="payroll" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Payroll</button>
+              <button data-tab="cuti" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Leave Management</button>
+            </div>
+
+            <div class="mt-auto rounded-3xl bg-emerald-50 border border-emerald-100 p-4">
+              <p class="text-sm font-semibold text-slate-900">MKPRO Operations</p>
+              <p class="text-xs text-slate-500 mt-1">Semua modul HR, payroll, audit, cabang, dan pengaturan ada di satu panel.</p>
+            </div>
+          </aside>
+
+          <div class="space-y-4">
+            <article class="rounded-[2rem] bg-white border border-slate-200 shadow-xl px-5 py-4">
+              <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <p class="text-sm text-slate-500">Hello, <span id="adminHeaderName">Admin Pusat</span></p>
+                  <h3 class="text-3xl font-bold text-slate-900">Good Monitoring</h3>
+                  <p class="text-sm text-slate-500 mt-1">Pantau absensi, payroll, distrik, approval cuti, dan performa tim dalam satu dashboard.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
+                  <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 min-w-[260px] text-sm text-slate-400">Search anything</div>
+                  <div class="flex items-center gap-3 rounded-2xl bg-slate-900 text-white px-4 py-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-sm font-semibold">HR</div>
+                    <div>
+                      <p class="text-sm font-semibold leading-tight" id="adminHeaderRole">Admin HR</p>
+                      <p class="text-xs text-slate-300">MKPRO Attendance</p>
+                    </div>
+                  </div>
+                  <button id="logoutBtnAdmin" class="rounded-2xl bg-rose-500 hover:bg-rose-600 text-white px-4 py-3 text-sm font-semibold">Logout</button>
+                </div>
+              </div>
+              <div id="adminHrQuickTabs" class="mt-4 flex flex-wrap gap-2">
+                <button data-tab="cabang" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Cabang</button>
+                <button data-tab="audit" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Audit Log</button>
+                <button data-tab="pengaturan" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Settings</button>
+              </div>
+            </article>
+
+            <article id="tab-ringkas" class="admin-tab rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Dashboard</p>
+                  <h4 class="text-2xl font-bold text-slate-900 mt-1">Ringkasan Hari Ini</h4>
+                </div>
+                <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-4 py-2 text-sm font-medium">Realtime Monitoring</div>
+              </div>
+              <div class="grid gap-3 mt-5 sm:grid-cols-2 2xl:grid-cols-4" id="summaryCards"></div>
+            </article>
+
+
+            <article id="tab-calendar" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+                <div class="rounded-3xl border border-slate-100 p-5 bg-slate-50">
+                  <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                      <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Calendar</p>
+                      <h4 id="adminCalendarMonthLabel" class="text-2xl font-bold text-slate-900 mt-1">-</h4>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-slate-200 px-4 py-2 text-sm text-slate-500">Aktivitas absensi bulan ini</div>
+                  </div>
+                  <div class="grid grid-cols-7 mt-4 text-xs text-slate-400">
+                    <div class="text-center">S</div>
+                    <div class="text-center">M</div>
+                    <div class="text-center">T</div>
+                    <div class="text-center">W</div>
+                    <div class="text-center">T</div>
+                    <div class="text-center">F</div>
+                    <div class="text-center">S</div>
+                  </div>
+                  <div id="adminCalendarGrid" class="grid grid-cols-7 gap-2 mt-3"></div>
+                </div>
+                <div class="space-y-4">
+                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
+                    <div class="flex items-center justify-between gap-3">
+                      <h5 class="text-lg font-semibold text-slate-900">Schedules</h5>
+                      <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-medium">Live</div>
+                    </div>
+                    <div id="adminScheduleList" class="mt-4 space-y-3 text-sm"></div>
+                  </div>
+                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
+                    <h5 class="text-lg font-semibold text-slate-900">Activity Density</h5>
+                    <div id="adminCalendarInsights" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article id="tab-performance" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+                <div class="space-y-4">
+                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                      <div>
+                        <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Performance</p>
+                        <h4 class="text-2xl font-bold text-slate-900 mt-1">Team Performance</h4>
+                      </div>
+                      <div class="rounded-2xl bg-slate-100 px-4 py-2 text-sm text-slate-500">Based on attendance records</div>
+                    </div>
+                    <div id="adminPerformanceMetrics" class="grid gap-3 mt-5 md:grid-cols-2"></div>
+                  </div>
+                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
+                    <h5 class="text-lg font-semibold text-slate-900">Performance Breakdown</h5>
+                    <div id="adminPerformanceBreakdown" class="mt-4 space-y-3"></div>
+                  </div>
+                </div>
+                <div class="rounded-3xl border border-slate-100 p-5 bg-white">
+                  <div class="flex items-center justify-between gap-3">
+                    <h5 class="text-lg font-semibold text-slate-900">Recent Activities</h5>
+                    <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-medium">Realtime</div>
+                  </div>
+                  <div id="adminRecentActivities" class="mt-4 space-y-3 text-sm"></div>
+                </div>
+              </div>
+            </article>
+
+            <article id="tab-absensi" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Attendance</p>
+                  <h4 class="text-2xl font-bold text-slate-900 mt-1">Data Absensi</h4>
+                </div>
+                <div class="rounded-2xl bg-slate-100 px-4 py-2 text-sm text-slate-500">Filter & export laporan</div>
+              </div>
+              <div class="grid gap-2 md:grid-cols-4 mt-5">
+                <input id="adminDateFilter" type="date" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <input id="adminMonthFilter" type="month" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <button id="adminFilterBtn" class="rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-3 font-medium">Filter Tanggal</button>
+                <button id="adminResetBtn" class="rounded-2xl border border-slate-200 px-4 py-3 bg-white font-medium">Reset</button>
+              </div>
+              <div class="grid gap-2 md:grid-cols-2 mt-3">
+                <button id="adminExportAttendanceBtn" class="rounded-2xl bg-slate-900 text-white px-4 py-3 font-medium">Export Absensi</button>
+                <button id="adminExportCabangBtn" class="rounded-2xl bg-teal-500 text-white px-4 py-3 font-medium">Export Rekap Bulanan</button>
+              </div>
+              <p id="adminMessage" class="text-sm mt-3"></p>
+              <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr class="text-left border-b border-slate-200">
+                      <th class="py-3 px-4">Nama</th>
+                      <th class="py-3 px-4">Distrik</th>
+                      <th class="py-3 px-4">Tanggal</th>
+                      <th class="py-3 px-4">Jam</th>
+                      <th class="py-3 px-4">Type</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4">Lokasi</th>
+                      <th class="py-3 px-4">Foto</th>
+                      <th class="py-3 px-4">Maps</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminAttendanceTable"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article id="tab-karyawan" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Employees</p>
+                  <h4 class="text-2xl font-bold text-slate-900 mt-1">Manajemen Karyawan</h4>
+                </div>
+                <button id="reloadUsersBtn" class="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium bg-white">Refresh</button>
+              </div>
+              <form id="distrikForm" class="mt-5 grid gap-2 xl:grid-cols-[minmax(0,1fr)_180px_180px_minmax(220px,1fr)]">
+                <input id="distrikNama" type="text" required placeholder="Tambah Distrik Baru" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <button type="submit" class="rounded-2xl bg-emerald-500 text-white px-4 py-3 font-medium">Simpan Distrik</button>
+                <button id="hapusDistrikBtn" type="button" class="rounded-2xl bg-rose-500 text-white px-4 py-3 font-medium">Hapus Distrik</button>
+                <div class="text-sm text-slate-500 self-center">Distrik tersimpan muncul di register dan manajemen user.</div>
+              </form>
+              <p id="distrikMessage" class="text-sm mt-3"></p>
+              <div id="usersTable" class="mt-4 grid gap-3 xl:grid-cols-2"></div>
+              <div class="mt-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                Tips: gunakan tombol <span class="font-semibold">Simpan</span> di tiap kartu setelah ubah data.
+              </div>
+              <p id="usersMessage" class="text-sm mt-3"></p>
+            </article>
+
+            <article id="tab-cabang" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Manajemen Cabang</h4>
+              <form id="cabangForm" class="grid gap-2 lg:grid-cols-5 mt-5">
+                <input id="cabangNama" type="text" required placeholder="Nama Cabang / Distrik" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <input id="cabangLat" type="number" step="any" required placeholder="Latitude" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <input id="cabangLon" type="number" step="any" required placeholder="Longitude" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <input id="cabangRadius" type="number" required placeholder="Radius (m)" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <button type="submit" class="rounded-2xl bg-emerald-500 text-white px-4 py-3 font-medium">Simpan Cabang</button>
+              </form>
+              <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr class="text-left border-b border-slate-200">
+                      <th class="py-3 px-4">Nama Cabang</th>
+                      <th class="py-3 px-4">Latitude</th>
+                      <th class="py-3 px-4">Longitude</th>
+                      <th class="py-3 px-4">Radius</th>
+                      <th class="py-3 px-4">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cabangTable"></tbody>
+                </table>
+              </div>
+              <p id="cabangMessage" class="text-sm mt-3"></p>
+            </article>
+
+            <article id="tab-cuti" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <h4 class="text-2xl font-bold text-slate-900">Approval Cuti</h4>
+                <button id="reloadCutiBtn" class="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium bg-white">Refresh</button>
+              </div>
+              <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr class="text-left border-b border-slate-200">
+                      <th class="py-3 px-4">Nama</th>
+                      <th class="py-3 px-4">Jenis</th>
+                      <th class="py-3 px-4">Mulai</th>
+                      <th class="py-3 px-4">Selesai</th>
+                      <th class="py-3 px-4">Alasan</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cutiTable"></tbody>
+                </table>
+              </div>
+              <p id="cutiMessage" class="text-sm mt-3"></p>
+            </article>
+
+            <article id="tab-payroll" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Rekap & Payroll</h4>
+              <div class="grid gap-2 lg:grid-cols-5 mt-5">
+                <input id="payrollMonth" type="month" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                <button id="generatePayrollBtn" class="rounded-2xl bg-emerald-500 text-white px-4 py-3 font-medium">Generate Payroll</button>
+                <button id="reloadPayrollBtn" class="rounded-2xl border border-slate-200 px-4 py-3 bg-white font-medium">Load Payroll</button>
+                <button id="exportPayrollBtn" class="rounded-2xl bg-slate-900 text-white px-4 py-3 font-medium">Export Excel Payroll</button>
+                <button id="exportMonthlyRecapBtn" class="rounded-2xl bg-teal-500 text-white px-4 py-3 font-medium">Export Rekap Bulanan</button>
+              </div>
+              <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr class="text-left border-b border-slate-200">
+                      <th class="py-3 px-4">Nama</th>
+                      <th class="py-3 px-4">Bulan</th>
+                      <th class="py-3 px-4">Hadir</th>
+                      <th class="py-3 px-4">Terlambat</th>
+                      <th class="py-3 px-4">Alpha</th>
+                      <th class="py-3 px-4">Lembur</th>
+                      <th class="py-3 px-4">Gaji Pokok</th>
+                      <th class="py-3 px-4">Potongan</th>
+                      <th class="py-3 px-4">Total Gaji</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payrollTable"></tbody>
+                </table>
+              </div>
+              <p id="payrollMessage" class="text-sm mt-3"></p>
+            </article>
+
+            <article id="tab-audit" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <h4 class="text-2xl font-bold text-slate-900">Audit Log</h4>
+                <button id="reloadAuditBtn" class="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium bg-white">Refresh</button>
+              </div>
+              <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                <table class="min-w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-500">
+                    <tr class="text-left border-b border-slate-200">
+                      <th class="py-3 px-4">Waktu</th>
+                      <th class="py-3 px-4">User</th>
+                      <th class="py-3 px-4">Role</th>
+                      <th class="py-3 px-4">Aksi</th>
+                      <th class="py-3 px-4">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditTable"></tbody>
+                </table>
+              </div>
+              <p id="auditMessage" class="text-sm mt-3"></p>
+            </article>
+
+            <article id="tab-pengaturan" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Pengaturan Sistem</h4>
+              <form id="settingForm" class="grid gap-2 lg:grid-cols-4 mt-5">
+                <input id="settingOfficeLat" type="number" step="any" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" placeholder="Latitude kantor" />
+                <input id="settingOfficeLon" type="number" step="any" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" placeholder="Longitude kantor" />
+                <input id="settingOfficeRadius" type="number" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" placeholder="Radius (m)" />
+                <button type="submit" class="rounded-2xl bg-emerald-500 text-white px-4 py-3 font-medium">Simpan Pengaturan</button>
+              </form>
+              <div class="mt-3 grid gap-2 md:grid-cols-2">
+                <button id="downloadBackupBtn" class="rounded-2xl bg-slate-900 text-white px-4 py-3 font-medium">Download Backup JSON</button>
+              </div>
+
+              <div class="mt-6 border-t border-slate-100 pt-5">
+                <h5 class="text-lg font-semibold text-slate-900">Jadwal Kerja</h5>
+                <p class="text-sm text-slate-500 mt-1">Kelola jam masuk dan pulang per distrik atau override per karyawan.</p>
+
+                <form id="scheduleDistrikForm" class="grid gap-2 lg:grid-cols-4 mt-4">
+                  <select id="scheduleDistrikTarget" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" required>
+                    <option value="">Pilih Distrik</option>
+                  </select>
+                  <input id="scheduleDistrikMasuk" type="time" required class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                  <input id="scheduleDistrikPulang" type="time" required class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                  <button type="submit" class="rounded-2xl bg-emerald-500 text-white px-4 py-3 font-medium">Simpan Jadwal Distrik</button>
+                </form>
+
+                <form id="scheduleUserForm" class="grid gap-2 lg:grid-cols-4 mt-2">
+                  <select id="scheduleUserTarget" class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" required>
+                    <option value="">Pilih Karyawan</option>
+                  </select>
+                  <input id="scheduleUserMasuk" type="time" required class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                  <input id="scheduleUserPulang" type="time" required class="rounded-2xl border border-slate-200 px-4 py-3 bg-slate-50" />
+                  <button type="submit" class="rounded-2xl bg-teal-500 text-white px-4 py-3 font-medium">Simpan Jadwal User</button>
+                </form>
+
+                <div class="overflow-x-auto mt-4 rounded-3xl border border-slate-100">
+                  <table class="min-w-full text-sm">
+                    <thead class="bg-slate-50 text-slate-500">
+                      <tr class="text-left border-b border-slate-200">
+                        <th class="py-3 px-4">Scope</th>
+                        <th class="py-3 px-4">Target</th>
+                        <th class="py-3 px-4">Jam Masuk</th>
+                        <th class="py-3 px-4">Jam Pulang</th>
+                        <th class="py-3 px-4">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scheduleTable"></tbody>
+                  </table>
+                </div>
+                <p id="scheduleMessage" class="text-sm mt-3"></p>
+              </div>
+              <p id="settingMessage" class="text-sm mt-3"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="/js/firebase-config.js" type="module"></script>
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>
