@@ -30,10 +30,47 @@
       top: 0;
       z-index: 1;
     }
+    #adminHrTabs .hr-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 11px 14px;
+      transition: all 0.2s ease;
+    }
+    #adminHrTabs .hr-tab.active {
+      background: linear-gradient(90deg, #28c7a9, #1bb07f);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.22);
+    }
+    #adminHrTabs .menu-icon {
+      width: 16px;
+      text-align: center;
+      opacity: 0.8;
+    }
+    #adminHrPanel .mock-chart-line {
+      height: 120px;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.03), rgba(15, 23, 42, 0)),
+        radial-gradient(circle at 10% 72%, #22c55e 0 2px, transparent 3px),
+        radial-gradient(circle at 25% 64%, #14b8a6 0 2px, transparent 3px),
+        radial-gradient(circle at 45% 52%, #0ea5e9 0 2px, transparent 3px),
+        radial-gradient(circle at 62% 46%, #14b8a6 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 38%, #22c55e 0 2px, transparent 3px),
+        linear-gradient(120deg, transparent 0 10%, #14b8a6 10% 11%, transparent 11% 25%, #14b8a6 25% 26%, transparent 26% 40%, #14b8a6 40% 41%, transparent 41% 58%, #14b8a6 58% 59%, transparent 59% 75%, #14b8a6 75% 76%, transparent 76% 100%);
+      background-size: 100% 100%;
+    }
   </style>
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800">
-  <main class="max-w-7xl mx-auto p-4 md:p-6">
+  <main class="max-w-[1700px] mx-auto p-3 md:p-4">
     <section id="loginSection" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl p-6 mt-10 border border-sky-100">
       <div class="flex justify-center mb-3">
         <img
@@ -289,93 +326,72 @@
         </article>
       </section>
 
-      <section id="adminHrPanel" class="hidden mt-4">
-        <div class="grid gap-4 xl:grid-cols-[250px_minmax(0,1fr)]">
-          <aside class="rounded-[2rem] bg-white border border-emerald-100 shadow-xl p-5 flex flex-col gap-5 h-max xl:sticky xl:top-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-400 text-white flex items-center justify-center text-lg font-bold">MP</div>
-              <div>
-                <p class="text-xl font-bold text-slate-900">Admin Pusat</p>
-                <p class="text-xs text-slate-500">Control center absensi</p>
-              </div>
-            </div>
-
-            <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white p-4 shadow-lg">
-              <p class="text-xs uppercase tracking-[0.2em] opacity-80">Live Overview</p>
-              <p class="text-3xl font-bold mt-2" id="adminHelloName">ADMIN PUSAT</p>
-              <p class="text-sm opacity-90 mt-1" id="adminHelloRole">admin_hr</p>
+      <section id="adminHrPanel" class="hidden mt-3">
+        <div class="grid gap-3 xl:grid-cols-[230px_minmax(0,1fr)]">
+          <aside class="rounded-[26px] bg-white border border-slate-200 shadow-sm p-4 flex flex-col gap-4 h-max xl:sticky xl:top-3">
+            <div class="flex items-center gap-2 px-2 py-1">
+              <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-white text-sm font-bold flex items-center justify-center">✕</span>
+              <p class="text-[26px] leading-none font-semibold text-slate-700">TeamHub</p>
             </div>
 
             <div id="adminHrTabs" class="space-y-2">
-              <button data-tab="ringkas" class="hr-tab w-full text-left rounded-2xl px-4 py-3 bg-emerald-500 text-white font-medium shadow-sm">Dashboard</button>
-              <button data-tab="calendar" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Calendar</button>
-              <button data-tab="karyawan" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Employees</button>
-              <button data-tab="absensi" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Attendance</button>
-              <button data-tab="performance" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Performance</button>
-              <button data-tab="payroll" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Payroll</button>
-              <button data-tab="cuti" class="hr-tab w-full text-left rounded-2xl px-4 py-3 border border-slate-200 bg-white text-slate-600 font-medium">Leave Management</button>
+              <button data-tab="ringkas" class="hr-tab active"><span class="menu-icon">▦</span>Dashboard</button>
+              <button data-tab="inbox" class="hr-tab"><span class="menu-icon">✉</span>Inbox</button>
+              <button data-tab="calendar" class="hr-tab"><span class="menu-icon">🗓</span>Calendar</button>
+              <button data-tab="karyawan" class="hr-tab"><span class="menu-icon">👥</span>Employees</button>
+              <button data-tab="absensi" class="hr-tab"><span class="menu-icon">◎</span>Attendance</button>
+              <button data-tab="performance" class="hr-tab"><span class="menu-icon">📈</span>Performance</button>
+              <button data-tab="payroll" class="hr-tab"><span class="menu-icon">💳</span>Payroll</button>
+              <button data-tab="cuti" class="hr-tab"><span class="menu-icon">🗂</span>Leave Management</button>
+              <button data-tab="recruitment" class="hr-tab"><span class="menu-icon">⊕</span>Recruitment</button>
             </div>
 
-            <button id="logoutBtnAdminSidebar" class="mt-auto rounded-2xl bg-rose-500 hover:bg-rose-600 text-white px-4 py-3 text-sm font-semibold text-left">
-              Logout Admin
-            </button>
-
-            <div class="rounded-3xl bg-emerald-50 border border-emerald-100 p-4">
-              <p class="text-sm font-semibold text-slate-900">MKPRO Operations</p>
-              <p class="text-xs text-slate-500 mt-1">Semua modul HR, payroll, audit, cabang, dan pengaturan ada di satu panel.</p>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-100 to-lime-100 p-4 border border-emerald-200">
+              <p class="text-2xl font-extrabold leading-tight text-emerald-900" id="adminHelloName">ADMIN PUSAT</p>
+              <p class="text-xs text-emerald-700 mt-1 uppercase tracking-[0.18em]" id="adminHelloRole">admin_hr</p>
+              <button id="logoutBtnAdminSidebar" class="mt-4 w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white py-2.5 text-sm font-semibold">Logout</button>
             </div>
           </aside>
 
-          <div class="space-y-4 min-w-0">
-            <article class="rounded-[2rem] bg-white border border-slate-200 shadow-xl px-5 py-4">
-              <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="space-y-3 min-w-0">
+            <article class="rounded-[22px] bg-white border border-slate-200 shadow-sm px-4 py-3">
+              <div class="flex flex-wrap items-center gap-3 justify-between">
                 <div>
-                  <p class="text-sm text-slate-500">Hello, <span id="adminHeaderName">Admin Pusat</span></p>
-                  <h3 class="text-3xl font-bold text-slate-900">Good Monitoring</h3>
-                  <p class="text-sm text-slate-500 mt-1">Pantau absensi, payroll, distrik, approval cuti, dan performa tim dalam satu dashboard.</p>
+                  <p class="text-xs text-slate-500">Hello <span id="adminHeaderName">Admin Pusat</span>!</p>
+                  <h3 class="text-4xl leading-none font-bold text-slate-900 mt-1">Good Morning</h3>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
-                  <div class="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 min-w-[260px] text-sm text-slate-400">Search anything</div>
-                  <div class="flex items-center gap-3 rounded-2xl bg-slate-900 text-white px-4 py-3">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-sm font-semibold">HR</div>
+                <div class="flex items-center gap-2">
+                  <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm min-w-[240px] text-slate-400">Search anything</div>
+                  <button id="logoutBtnAdmin" class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-500 text-sm">⎋</button>
+                  <div class="rounded-2xl bg-slate-900 text-white px-3 py-2 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-xs font-bold flex items-center justify-center">HR</div>
                     <div>
                       <p class="text-sm font-semibold leading-tight" id="adminHeaderRole">Admin HR</p>
-                      <p class="text-xs text-slate-300">MKPRO Attendance</p>
+                      <p class="text-xs text-slate-300">User</p>
                     </div>
                   </div>
-                  <button id="logoutBtnAdmin" class="rounded-2xl bg-rose-500 hover:bg-rose-600 text-white px-4 py-3 text-sm font-semibold">Logout</button>
                 </div>
               </div>
-              <div id="adminHrQuickTabs" class="mt-4 flex flex-wrap gap-2">
-                <button data-tab="cabang" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Cabang</button>
-                <button data-tab="audit" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Audit Log</button>
-                <button data-tab="pengaturan" class="hr-quick-tab rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-600">Settings</button>
+              <div id="adminHrQuickTabs" class="hidden mt-3 flex flex-wrap gap-2">
+                <button data-tab="cabang" class="hr-quick-tab rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">Cabang</button>
+                <button data-tab="audit" class="hr-quick-tab rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">Audit Log</button>
+                <button data-tab="pengaturan" class="hr-quick-tab rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">Settings</button>
               </div>
             </article>
 
-            <article id="tab-ringkas" class="admin-tab rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
-              <div class="flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                  <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Dashboard</p>
-                  <h4 class="text-2xl font-bold text-slate-900 mt-1">Ringkasan Hari Ini</h4>
-                </div>
-                <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-4 py-2 text-sm font-medium">Realtime Monitoring</div>
-              </div>
-              <div class="grid gap-3 mt-5 sm:grid-cols-2 2xl:grid-cols-4" id="summaryCards"></div>
-            </article>
+            <article id="tab-ringkas" class="admin-tab rounded-[22px] bg-white border border-slate-200 shadow-sm p-4">
+              <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4" id="summaryCards"></div>
 
-
-            <article id="tab-calendar" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
-              <div class="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-                <div class="rounded-3xl border border-slate-100 p-5 bg-slate-50">
-                  <div class="flex items-center justify-between gap-3 flex-wrap">
-                    <div>
-                      <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Calendar</p>
-                      <h4 id="adminCalendarMonthLabel" class="text-2xl font-bold text-slate-900 mt-1">-</h4>
+              <div class="grid gap-3 mt-3 2xl:grid-cols-12">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <div class="flex items-center justify-between">
+                    <h4 id="ringkasCalendarMonthLabel" class="text-3xl font-semibold text-slate-900">June 2035</h4>
+                    <div class="flex gap-2">
+                      <span class="w-8 h-8 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center text-xs">&lt;</span>
+                      <span class="w-8 h-8 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center text-xs">&gt;</span>
                     </div>
-                    <div class="rounded-2xl bg-white border border-slate-200 px-4 py-2 text-sm text-slate-500">Aktivitas absensi bulan ini</div>
                   </div>
-                  <div class="grid grid-cols-7 mt-4 text-xs text-slate-400">
+                  <div class="grid grid-cols-7 mt-3 text-xs text-slate-400">
                     <div class="text-center">S</div>
                     <div class="text-center">M</div>
                     <div class="text-center">T</div>
@@ -384,52 +400,109 @@
                     <div class="text-center">F</div>
                     <div class="text-center">S</div>
                   </div>
-                  <div id="adminCalendarGrid" class="grid grid-cols-7 gap-2 mt-3"></div>
-                </div>
-                <div class="space-y-4">
-                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
-                    <div class="flex items-center justify-between gap-3">
-                      <h5 class="text-lg font-semibold text-slate-900">Schedules</h5>
-                      <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-medium">Live</div>
+                  <div id="ringkasCalendarGrid" class="grid grid-cols-7 gap-2 mt-2"></div>
+                  <div class="mt-4 border-t border-slate-100 pt-3">
+                    <div class="flex items-center justify-between">
+                      <h5 class="font-semibold text-slate-900">Schedules</h5>
+                      <span class="rounded-xl bg-lime-100 text-lime-700 px-2 py-1 text-xs">Live</span>
                     </div>
-                    <div id="adminScheduleList" class="mt-4 space-y-3 text-sm"></div>
+                    <div id="ringkasScheduleList" class="mt-3 space-y-2 text-sm"></div>
                   </div>
-                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
-                    <h5 class="text-lg font-semibold text-slate-900">Activity Density</h5>
-                    <div id="adminCalendarInsights" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xl font-semibold text-slate-900">Attendance Report</h4>
+                    <span class="rounded-xl bg-lime-100 text-lime-700 px-2 py-1 text-xs">This Month</span>
                   </div>
+                  <p class="text-4xl font-bold text-slate-900 mt-3" id="ringkasAttendanceRate">92%</p>
+                  <div id="ringkasHeatmap" class="grid grid-cols-5 gap-1.5 mt-3"></div>
+                  <div class="grid grid-cols-5 text-[10px] text-slate-400 mt-2">
+                    <div class="text-center">Mon</div>
+                    <div class="text-center">Tue</div>
+                    <div class="text-center">Wed</div>
+                    <div class="text-center">Thu</div>
+                    <div class="text-center">Fri</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xl font-semibold text-slate-900">Team Performance</h4>
+                    <span class="rounded-xl bg-lime-100 text-lime-700 px-2 py-1 text-xs">Last 6 Months</span>
+                  </div>
+                  <p class="text-4xl font-bold text-slate-900 mt-3" id="ringkasPerfValue">0%</p>
+                  <div class="mock-chart-line mt-3"></div>
+                  <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500">
+                    <div class="rounded-xl bg-slate-50 px-3 py-2">Attendance trend</div>
+                    <div class="rounded-xl bg-slate-50 px-3 py-2">Productivity index</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid gap-3 mt-3 2xl:grid-cols-12">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <h4 class="text-xl font-semibold text-slate-900">Employee Satisfaction</h4>
+                  <div id="adminPerformanceBreakdown" class="mt-3 space-y-3"></div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <h4 class="text-xl font-semibold text-slate-900">Employment Status</h4>
+                  <div id="adminPerformanceMetrics" class="grid gap-2 mt-3"></div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <h4 class="text-xl font-semibold text-slate-900">Tasks</h4>
+                  <div id="ringkasTasks" class="mt-3 space-y-2 text-sm"></div>
+                </div>
+              </div>
+
+              <div class="grid gap-3 mt-3 2xl:grid-cols-12">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-8 overflow-x-auto">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xl font-semibold text-slate-900">Employee Attendance</h4>
+                    <span class="rounded-xl bg-lime-100 text-lime-700 px-2 py-1 text-xs">This Month</span>
+                  </div>
+                  <table class="min-w-full text-sm mt-3">
+                    <thead class="text-xs text-slate-500 border-b border-slate-200">
+                      <tr>
+                        <th class="text-left py-2 pr-3">Name</th>
+                        <th class="text-left py-2 pr-3">Distrik</th>
+                        <th class="text-left py-2 pr-3">Date</th>
+                        <th class="text-left py-2 pr-3">Check In</th>
+                        <th class="text-left py-2 pr-3">Check Out</th>
+                        <th class="text-left py-2 pr-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ringkasEmployeeAttendanceTable"></tbody>
+                  </table>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 2xl:col-span-4">
+                  <h4 class="text-xl font-semibold text-slate-900">Recent Activities</h4>
+                  <div id="adminRecentActivities" class="mt-3 space-y-2 text-sm"></div>
                 </div>
               </div>
             </article>
 
-            <article id="tab-performance" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
-              <div class="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-                <div class="space-y-4">
-                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
-                    <div class="flex items-center justify-between gap-3 flex-wrap">
-                      <div>
-                        <p class="text-xs uppercase tracking-[0.25em] text-emerald-600 font-semibold">Performance</p>
-                        <h4 class="text-2xl font-bold text-slate-900 mt-1">Team Performance</h4>
-                      </div>
-                      <div class="rounded-2xl bg-slate-100 px-4 py-2 text-sm text-slate-500">Based on attendance records</div>
-                    </div>
-                    <div id="adminPerformanceMetrics" class="grid gap-3 mt-5 md:grid-cols-2"></div>
-                  </div>
-                  <div class="rounded-3xl border border-slate-100 p-5 bg-white">
-                    <h5 class="text-lg font-semibold text-slate-900">Performance Breakdown</h5>
-                    <div id="adminPerformanceBreakdown" class="mt-4 space-y-3"></div>
-                  </div>
-                </div>
-                <div class="rounded-3xl border border-slate-100 p-5 bg-white">
-                  <div class="flex items-center justify-between gap-3">
-                    <h5 class="text-lg font-semibold text-slate-900">Recent Activities</h5>
-                    <div class="rounded-2xl bg-emerald-50 text-emerald-700 px-3 py-1 text-xs font-medium">Realtime</div>
-                  </div>
-                  <div id="adminRecentActivities" class="mt-4 space-y-3 text-sm"></div>
-                </div>
-              </div>
+            <article id="tab-inbox" class="admin-tab hidden rounded-[22px] bg-white border border-slate-200 shadow-sm p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Inbox</h4>
+              <p class="text-sm text-slate-500 mt-1">Modul inbox disiapkan untuk notifikasi sistem dan approval realtime.</p>
             </article>
 
+            <article id="tab-recruitment" class="admin-tab hidden rounded-[22px] bg-white border border-slate-200 shadow-sm p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Recruitment</h4>
+              <p class="text-sm text-slate-500 mt-1">Modul recruitment placeholder sesuai layout referensi.</p>
+            </article>
+
+            <article id="tab-calendar" class="admin-tab hidden rounded-[22px] bg-white border border-slate-200 shadow-sm p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Calendar</h4>
+              <p class="text-sm text-slate-500 mt-1">Kalender utama sudah digabung di Dashboard agar tampil 1 halaman seperti referensi.</p>
+            </article>
+
+            <article id="tab-performance" class="admin-tab hidden rounded-[22px] bg-white border border-slate-200 shadow-sm p-5">
+              <h4 class="text-2xl font-bold text-slate-900">Performance</h4>
+              <p class="text-sm text-slate-500 mt-1">Panel performa utama sudah digabung di Dashboard agar tampil 1 halaman seperti referensi.</p>
+            </article>
             <article id="tab-absensi" class="admin-tab hidden rounded-[2rem] bg-white border border-slate-200 shadow-xl p-5">
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div>
